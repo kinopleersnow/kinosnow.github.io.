@@ -414,7 +414,12 @@ async function qYouTubePage(t,n=50,pageToken='',longOnly=false){
   if(!YOUTUBE_API_KEY)throw new Error('youtube-key-missing');
   const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',safeSearch:'strict',maxResults:String(Math.min(n,50)),q:t,key:YOUTUBE_API_KEY});
   if(pageToken)params.set('pageToken',pageToken);
-  if(longOnly)params.set('videoDuration','long');
+  if(longOnly){
+    params.set('videoDuration','long');
+    // Речь о дате публикации на YouTube, а не о годе выхода фильма.
+    const now=new Date();
+    params.set('publishedAfter',new Date(Date.UTC(now.getUTCFullYear()-2,now.getUTCMonth(),1)).toISOString());
+  }
   const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params);
   if(!response.ok)throw new Error('youtube-search-failed');
   const data=await response.json();
@@ -453,7 +458,7 @@ function renderCont(){
   updEmpty();
 }
 const CATALOG={
-  movies:{cat:'m',title:'Фильмы на YouTube',query:'фильм полностью полный фильм -обзор -трейлер -пересказ -нарезка',cache:'kp_yt_movies_v4'},
+  movies:{cat:'m',title:'Недавно добавленные фильмы на YouTube',query:'фильм полностью полный фильм -обзор -трейлер -пересказ -нарезка',cache:'kp_yt_movies_v5'},
   series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал',cache:'kp_yt_series_v3'}
 };
 const catalogRequests={},catalogState={};
@@ -462,7 +467,7 @@ function buildRows(){
   Object.entries(CATALOG).forEach(([tab,config])=>{
     const section=document.createElement('section');section.className='sec';section.dataset.cat=config.cat;section.id='catalog-'+tab;
     const heading=document.createElement('h3');heading.textContent=config.title;
-    const note=document.createElement('p');note.className='mut';note.textContent='Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
+    const note=document.createElement('p');note.className='mut';note.textContent=tab==='movies'?'Видео опубликованы на YouTube за последние два года. Это не обязательно новые фильмы; результаты и доступность зависят от YouTube.':'Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
     const rail=document.createElement('div');rail.className='grid';rail.setAttribute('aria-live','polite');
     const more=document.createElement('button');more.className='btn ghost hide catalog-more';more.textContent='Показать ещё';more.onclick=()=>loadCatalog(tab,false,true);
     const status=document.createElement('p');status.className='mut catalog-status';status.setAttribute('role','status');

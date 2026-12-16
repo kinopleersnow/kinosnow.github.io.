@@ -48,7 +48,6 @@ header input{width:100%;min-width:0;padding:9px 16px;border-radius:999px}
 .poster img{width:100%;height:100%;object-fit:cover;display:block}
 .poster .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008}
 .poster .bar i{display:block;height:100%;background:var(--ac)}
-.ia .poster{aspect-ratio:2/3}
 .c span{margin-top:6px;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .grid .c{flex:none}
@@ -165,7 +164,7 @@ a{color:var(--ac)}
     <h3>Настройки</h3>
     <div class="setbox"><h4>Аккаунт</h4><p class="mut" id="setwho" style="margin:0 0 10px"></p><button class="btn" id="lgin2">Войти или зарегистрироваться</button><button class="btn ghost" id="out">Выйти</button></div>
     <div class="setbox"><h4>Откуда брать видео</h4>
-      <div class="chips"><button class="chip on" data-s="c">Wikimedia</button><button class="chip" data-s="ia">Internet Archive (чистые коллекции)</button></div>
+      <div class="chips"><button class="chip" data-s="yt">YouTube</button><button class="chip on" data-s="c">Wikimedia</button></div>
     </div>
     <div class="setbox needauth pwbox"><h4>Сменить пароль</h4>
       <input id="pw0" type="password" placeholder="Старый пароль" autocomplete="current-password">
@@ -201,7 +200,7 @@ a{color:var(--ac)}
 const $=s=>document.querySelector(s);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const BAD=/porn|xxx|\bsex|sexual|erotic|hentai|nude|nudity|naked|genital|adult|nsfw|fetish|bdsm|milf|incest|\bgore\b|snuff|порн|секс|эрот|хентай|голая|18\+/i;
-let user=null,cur=null,lastSave=0,heroSet=false,source=ls.get('kp_src')||'c',epoch=0;
+let user=null,cur=null,lastSave=0,heroSet=false,source=ls.get('kp_src')==='c'?'c':'yt',epoch=0;
 
 /* ---------- снег ---------- */
 (function(){
@@ -332,20 +331,33 @@ async function qCommons(t,n=30){
     return {src:'c',id:String(p.pageid),title:name.replace(/<[^>]+>/g,''),year:y?y[0]:'',thumb:i.thumburl||'',url:i.url,page:i.descriptionurl};
   }).filter(Boolean);
 }
-const COLS='feature_films OR animationandcartoons OR classic_cartoons OR silent_films OR opensource_movies OR classic_tv OR film_noir OR prelinger';
-const IAROWS=[['Классика кино','collection:feature_films','m'],['Мультики','collection:(animationandcartoons OR classic_cartoons)','m'],['Немое кино','collection:silent_films','m'],['Нуар','collection:film_noir','m'],['Старое ТВ','collection:classic_tv','s'],['Старые сериалы','collection:classic_tv AND (series OR episode)','s'],['Шоу и передачи','collection:classic_tv AND (show OR television)','s']];
-async function qIA(where,n=30){
-  const q=encodeURIComponent('('+where+') AND mediatype:movies AND collection:('+COLS+') AND -subject:(adult OR porn OR xxx OR erotic OR hentai OR nsfw)');
-  const u='https://archive.org/advancedsearch.php?q='+q+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=subject&rows='+n+'&sort[]=downloads+desc&output=json';
-  const j=await (await fetch(u)).json();
-  return j.response.docs.filter(d=>!BAD.test((d.title||'')+' '+[].concat(d.subject||[]).join(' '))).map(d=>({src:'ia',id:d.identifier,title:d.title||d.identifier,year:d.year||'',thumb:'https://archive.org/services/img/'+d.identifier,page:'https://archive.org/details/'+d.identifier}));
+// Публичный ключ YouTube Data API с ограничениями по сайту и API; см. README.
+const YOUTUBE_API_KEY='AIzaSyCLkK9PpWOW89G3XzXwXERXkMKi1b8INo0';
+const YTROWS=[['Подборка Blender', 'm', [
+  ['eRsGyueVLvQ','Sintel — Blender'],
+  ['aqz-KE-bpKQ','Big Buck Bunny'],
+  ['R6MlUcmOul8','Tears of Steel — Blender']
+]]];
+function youtubeItem(id,title,thumb){
+  const url='https://www.youtube.com/watch?v='+id;
+  return {src:'u',id:'yt'+id,title,year:'',thumb:thumb||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',page:url,url};
 }
-const run=(t,n)=>source==='c'?qCommons(t,n):qIA(t,n);
+async function qYouTube(t,n=30){
+  if(!YOUTUBE_API_KEY)throw new Error('youtube-key-missing');
+  const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',safeSearch:'strict',maxResults:String(Math.min(n,50)),q:t,key:YOUTUBE_API_KEY});
+  const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params);
+  if(!response.ok)throw new Error('youtube-search-failed');
+  const data=await response.json();
+  return (data.items||[]).filter(x=>x.id&&x.id.videoId&&x.snippet&&!BAD.test(x.snippet.title||''))
+    .map(x=>youtubeItem(x.id.videoId,x.snippet.title,(x.snippet.thumbnails.medium||x.snippet.thumbnails.default||{}).url));
+}
+const run=(t,n)=>source==='yt'?qYouTube(t,n):qCommons(t,n);
 
 /* ---------- отрисовка ---------- */
 const pk=it=>it.src+':'+it.id;
+function isArchiveItem(it){return it.src==='ia'||[it.url,it.page].some(value=>{try{const host=new URL(value).hostname;return host==='archive.org'||host.endsWith('.archive.org')}catch(e){return false}})}
 function card(it,pct){
-  const d=document.createElement('div');d.className='c'+(it.src==='ia'?' ia':'');
+  const d=document.createElement('div');d.className='c';
   d.innerHTML='<div class="poster"><img loading="lazy" alt="">'+(pct!=null?'<div class="bar"><i></i></div>':'')+'</div><span></span>';
   const im=d.querySelector('img');
   if(it.thumb)im.src=it.thumb;else{const ph=document.createElement('div');ph.className='ph';ph.textContent='🎬';im.replaceWith(ph)}
@@ -354,7 +366,7 @@ function card(it,pct){
   d.onclick=()=>openItem(it);return d;
 }
 function renderCont(){
-  const l=Object.values(prog()).filter(x=>!x.dur||x.pos/x.dur<.95).sort((a,b)=>b.t-a.t).slice(0,12);
+  const l=Object.values(prog()).filter(x=>!isArchiveItem(x)).filter(x=>!x.dur||x.pos/x.dur<.95).sort((a,b)=>b.t-a.t).slice(0,12);
   $('#contSec').classList.remove('hide');
   const b=$('#cont');b.innerHTML='';
   if(!l.length)b.innerHTML='<p class="mut" style="margin:6px 2px">'+(user?'Пока пусто. Начни смотреть что-нибудь, и здесь появится место, где ты остановилась.':'Войди в аккаунт — тогда здесь будет то, что ты смотришь.')+'</p>';
@@ -373,7 +385,17 @@ function setHero(it){
 }
 function buildRows(){
   const my=++epoch,box=$('#rows');box.innerHTML='';heroSet=false;$('#hero').classList.add('hide');
-  (source==='c'?CROWS:IAROWS).forEach(([name,where,cat])=>{
+  if(source==='yt'){
+    YTROWS.forEach(([name,cat,videos])=>{
+      const section=document.createElement('div');section.className='sec';section.dataset.cat=cat;
+      const heading=document.createElement('h3');heading.textContent=name;
+      const rail=document.createElement('div');rail.className='rail';
+      videos.map(([id,title])=>youtubeItem(id,title)).forEach(it=>rail.appendChild(card(it)));
+      section.append(heading,rail);box.appendChild(section);
+    });
+    return;
+  }
+  CROWS.forEach(([name,where,cat])=>{
     const s=document.createElement('div');s.className='sec';s.dataset.cat=cat;
     s.innerHTML='<h3></h3><div class="rail"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
     s.querySelector('h3').textContent=name;box.appendChild(s);
@@ -401,7 +423,7 @@ $('#sf').onsubmit=async e=>{
   $('#home').classList.add('hide');$('#results').classList.remove('hide');
   $('#rt').textContent='Ищу…';$('#rg').innerHTML='';
   try{const l=await run(t,40);$('#rt').textContent=l.length?'Результаты':'Ничего не нашлось';l.forEach(it=>$('#rg').appendChild(card(it)))}
-  catch(err){$('#rt').textContent='Поиск не загрузился. Открой файл в обычном браузере.'}
+  catch(err){$('#rt').textContent=err.message==='youtube-key-missing'?'Поиск YouTube ещё не настроен владельцем сайта.':'Поиск не загрузился. Проверь подключение и попробуй снова.'}
 };
 
 /* ---------- плеер ---------- */
@@ -413,20 +435,7 @@ async function openItem(it){
   $('#modal').classList.remove('hide');document.body.style.overflow='hidden';
   $('#pt').textContent=it.title;$('#src').href=it.page||'#';
   const sel=$('#files');sel.classList.add('hide');sel.innerHTML='';
-  if(it.src==='c'){cur.file='main';cur.url=it.url;startVideo(it.url);return}
-  sel.classList.remove('hide');sel.innerHTML='<option>Загрузка…</option>';
-  try{
-    const j=await (await fetch('https://archive.org/metadata/'+it.id)).json();
-    const fs=(j.files||[]).filter(f=>/\.(mp4|m4v|webm|ogv)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-    if(!fs.length){sel.innerHTML='<option>Видео не найдено</option>';return}
-    sel.innerHTML='';fs.forEach(f=>{const o=document.createElement('option');o.value=f.name;o.textContent=f.name;sel.appendChild(o)});
-    const last=prog()[pk(it)];if(last&&fs.some(f=>f.name===last.file))sel.value=last.file;
-    playIA();
-  }catch(e){sel.innerHTML='<option>Ошибка загрузки</option>'}
-}
-function playIA(){
-  const f=$('#files').value;cur.file=f;
-  startVideo('https://archive.org/download/'+cur.id+'/'+encodeURIComponent(f).replace(/%2F/g,'/'));
+  if(it.src==='c'){cur.file='main';cur.url=it.url;startVideo(it.url)}
 }
 function startVideo(url,viaHls){
   const v=$('#v'),last=prog()[pk(cur)],f=cur.file;
@@ -435,7 +444,6 @@ function startVideo(url,viaHls){
   if(viaHls){hls=new Hls();hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&v.onerror)v.onerror()});hls.loadSource(url);hls.attachMedia(v)}
   else v.src=url;
 }
-$('#files').onchange=playIA;
 function state(){
   if(cur.kind==='yt'){if(!ytPlayer||!ytPlayer.getDuration)return null;const d=ytPlayer.getDuration();return d>0?{pos:ytPlayer.getCurrentTime(),dur:d}:null}
   if(cur.kind==='vimeo')return null;
@@ -467,7 +475,7 @@ function parseLink(raw){
   else if(h==='youtube.com'||h==='youtube-nocookie.com')id=u.searchParams.get('v')||((path.match(/^\/(?:shorts|embed|live|v)\/([\w-]+)/)||[])[1]);
   if(id&&/^[\w-]{6,15}$/.test(id))return{kind:'yt',id,url:s};
   if((h==='vimeo.com'||h==='player.vimeo.com')&&(m=path.match(/(\d{5,})/)))return{kind:'vimeo',id:m[1],url:s};
-  if(h==='archive.org'&&(m=path.match(/^\/(?:details|embed)\/([^\/?#]+)/)))return{kind:'ia',id:decodeURIComponent(m[1]),url:s};
+  if(h==='archive.org'||h.endsWith('.archive.org'))return null;
   return{kind:'file',url:s};
 }
 function guessTitle(p){
@@ -481,7 +489,7 @@ function resetPlayers(){
   clearInterval(ytTimer);ytQ.length=0;
   $('#ext').innerHTML='';$('#ext').classList.add('hide');v.classList.remove('hide');$('#verr').textContent='';
 }
-function showErr(){$('#verr').textContent='Не удалось воспроизвести. Нужна прямая ссылка на видеофайл (mp4, webm, m3u8) либо ссылка на YouTube / Vimeo / Internet Archive. Некоторые сайты запрещают проигрывание вне своей страницы.'}
+function showErr(){$('#verr').textContent='Не удалось воспроизвести. Нужна прямая ссылка на видеофайл (mp4, webm, m3u8) либо ссылка на YouTube / Vimeo. Некоторые сайты запрещают проигрывание вне своей страницы.'}
 function iframeFallback(src){const e=$('#ext');e.classList.remove('hide');$('#v').classList.add('hide');e.innerHTML='<iframe allow="autoplay;fullscreen;picture-in-picture" allowfullscreen></iframe>';e.firstChild.src=src}
 function openLink(it){
   resetPlayers();
@@ -533,15 +541,14 @@ function addLink(raw){
   if(!user){askLogin(()=>addLink(raw));return}
   $('#lu').value='';
   let it;
-  if(p.kind==='ia')it={src:'ia',id:p.id,title:p.id.replace(/_/g,' '),year:'',thumb:'https://archive.org/services/img/'+p.id,page:'https://archive.org/details/'+p.id};
-  else it={src:'u',id:p.kind==='yt'?'yt'+p.id:hid(p.url),title:guessTitle(p),year:'',thumb:p.kind==='yt'?'https://i.ytimg.com/vi/'+p.id+'/hqdefault.jpg':'',page:p.url,url:p.url};
+  it={src:'u',id:p.kind==='yt'?'yt'+p.id:hid(p.url),title:guessTitle(p),year:'',thumb:p.kind==='yt'?'https://i.ytimg.com/vi/'+p.id+'/hqdefault.jpg':'',page:p.url,url:p.url};
   const old=getLinks().find(l=>pk(l)===pk(it));
   if(old)it=old;
   openItem(it);
   if(!old&&(p.kind==='yt'||p.kind==='vimeo'))fetchTitle(p,it);
 }
 function renderLinks(){
-  const l=getLinks();$('#linkSec').classList.remove('hide');
+  const l=getLinks().filter(it=>!isArchiveItem(it));$('#linkSec').classList.remove('hide');
   const b=$('#lrail');b.innerHTML='';
   if(!l.length)b.innerHTML='<p class="mut" style="margin:6px 2px">'+(user?'Пока ничего не сохранено. Жми «☆ Сохранить» в плеере, и видео появится здесь.':'Войди в аккаунт — тогда здесь будут сохранённые видео.')+'</p>';
   l.forEach(it=>{

@@ -410,15 +410,18 @@ function youtubeItem(id,title,thumb){
   const url='https://www.youtube.com/watch?v='+id;
   return {src:'u',id:'yt'+id,title,year:'',thumb:thumb||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',page:url,url};
 }
-async function qYouTube(t,n=30){
+async function qYouTubePage(t,n=50,pageToken=''){
   if(!YOUTUBE_API_KEY)throw new Error('youtube-key-missing');
   const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',safeSearch:'strict',maxResults:String(Math.min(n,50)),q:t,key:YOUTUBE_API_KEY});
+  if(pageToken)params.set('pageToken',pageToken);
   const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params);
   if(!response.ok)throw new Error('youtube-search-failed');
   const data=await response.json();
-  return (data.items||[]).filter(x=>x.id&&x.id.videoId&&x.snippet&&!BAD.test(x.snippet.title||''))
+  const items=(data.items||[]).filter(x=>x.id&&x.id.videoId&&x.snippet&&!BAD.test(x.snippet.title||''))
     .map(x=>youtubeItem(x.id.videoId,x.snippet.title,(x.snippet.thumbnails.medium||x.snippet.thumbnails.default||{}).url));
+  return {items,nextPageToken:data.nextPageToken||''};
 }
+const qYouTube=async(t,n=30)=>(await qYouTubePage(t,n)).items;
 const run=(t,n)=>qYouTube(t,n);
 
 /* ---------- отрисовка ---------- */
@@ -449,10 +452,10 @@ function renderCont(){
   updEmpty();
 }
 const CATALOG={
-  movies:{cat:'m',title:'Фильмы на YouTube',query:'полнометражный фильм смотреть официальный канал',cache:'kp_yt_movies_v1'},
-  series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал',cache:'kp_yt_series_v1'}
+  movies:{cat:'m',title:'Фильмы на YouTube',query:'полнометражный фильм смотреть официальный канал',cache:'kp_yt_movies_v3'},
+  series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал',cache:'kp_yt_series_v3'}
 };
-const catalogRequests={};
+const catalogRequests={},catalogState={};
 function buildRows(){
   const box=$('#rows');box.innerHTML='';$('#hero').classList.add('hide');
   Object.entries(CATALOG).forEach(([tab,config])=>{
@@ -460,7 +463,9 @@ function buildRows(){
     const heading=document.createElement('h3');heading.textContent=config.title;
     const note=document.createElement('p');note.className='mut';note.textContent='Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
     const rail=document.createElement('div');rail.className='grid';rail.setAttribute('aria-live','polite');
-    section.append(heading,note,rail);box.appendChild(section);
+    const more=document.createElement('button');more.className='btn ghost hide catalog-more';more.textContent='Показать ещё';more.onclick=()=>loadCatalog(tab,false,true);
+    const status=document.createElement('p');status.className='mut catalog-status';status.setAttribute('role','status');
+    section.append(heading,note,rail,status,more);box.appendChild(section);
   });
   YTROWS.forEach(([name,cat,videos])=>{
     const section=document.createElement('div');section.className='sec';section.dataset.cat=cat;
@@ -470,30 +475,48 @@ function buildRows(){
     section.append(heading,rail);box.appendChild(section);
   });
 }
-async function loadCatalog(tab,force=false){
+async function loadCatalog(tab,force=false,more=false){
   const config=CATALOG[tab],section=document.getElementById('catalog-'+tab);
-  if(!config||!section)return;
-  const grid=section.querySelector('.grid');
-  if(section.dataset.loaded&&!force)return;
-  if(catalogRequests[tab])return;
+  if(!config||!section||catalogRequests[tab])return;
+  const grid=section.querySelector('.grid'),button=section.querySelector('.catalog-more'),status=section.querySelector('.catalog-status');
+  if(section.dataset.loaded&&!force&&!more)return;
   let saved=null;
-  try{saved=JSON.parse(ls.get(config.cache)||'null')}catch(e){}
-  if(!force&&saved&&Date.now()-saved.time<6*60*60*1000&&Array.isArray(saved.items)){
-    grid.replaceChildren(...saved.items.map(it=>card(it)));section.dataset.loaded='1';return;
+  if(!more&&!force){try{saved=JSON.parse(ls.get(config.cache)||'null')}catch(e){}}
+  if(saved&&Date.now()-saved.time<6*60*60*1000&&Array.isArray(saved.items)){
+    catalogState[tab]=saved;grid.replaceChildren(...saved.items.map(it=>card(it)));
+    section.dataset.loaded='1';button.classList.toggle('hide',!saved.nextPageToken);return;
   }
-  grid.innerHTML='<p class="mut">Загружаем подборку с YouTube…</p>';
-  catalogRequests[tab]=true;
+  const previous=more?catalogState[tab]:null;
+  if(more&&(!previous||!previous.nextPageToken))return;
+  if(!more)grid.replaceChildren();
+  status.textContent=more?'Загружаем ещё видео…':'Загружаем подборку с YouTube…';
+  button.disabled=true;catalogRequests[tab]=true;
+  const items=previous?previous.items.slice():[],ids=new Set(items.map(it=>it.id));
+  let nextPageToken=previous?previous.nextPageToken:'',pages=0;
+  const savedAt=previous?previous.time:Date.now();
   try{
-    const items=await qYouTube(config.query,24);
-    grid.replaceChildren();
-    if(items.length){items.forEach(it=>grid.appendChild(card(it)));ls.set(config.cache,JSON.stringify({time:Date.now(),items}));section.dataset.loaded='1'}
-    else grid.innerHTML='<p class="mut">Пока ничего не найдено. Попробуй поиск.</p>';
+    do{
+      const page=await qYouTubePage(config.query,50,nextPageToken);
+      pages++;nextPageToken=page.nextPageToken;
+      page.items.forEach(it=>{if(!ids.has(it.id)){items.push(it);ids.add(it.id);grid.appendChild(card(it))}});
+      catalogState[tab]={time:savedAt,items,nextPageToken};
+      status.textContent='Загружено видео: '+items.length+'…';
+    }while(!more&&pages<10&&nextPageToken);
+    ls.set(config.cache,JSON.stringify(catalogState[tab]));section.dataset.loaded='1';
+    button.textContent='Показать ещё';button.onclick=()=>loadCatalog(tab,false,true);
+    button.classList.toggle('hide',!nextPageToken);
+    status.textContent=items.length?'': 'Пока ничего не найдено. Попробуй поиск.';
   }catch(e){
-    grid.replaceChildren();
-    const msg=document.createElement('p');msg.className='mut';msg.textContent='Не удалось загрузить подборку. Проверь подключение или попробуй позже. ';
-    const retry=document.createElement('button');retry.className='btn ghost';retry.textContent='Попробовать снова';retry.onclick=()=>loadCatalog(tab,true);
-    msg.appendChild(retry);grid.appendChild(msg);
-  }finally{delete catalogRequests[tab]}
+    if(pages||previous){
+      ls.set(config.cache,JSON.stringify(catalogState[tab]||previous));section.dataset.loaded='1';
+      status.textContent='Загружено '+items.length+' видео. Остальные пока недоступны: проверь подключение или квоту YouTube API.';
+      button.classList.toggle('hide',!nextPageToken);button.textContent='Попробовать ещё раз';
+      button.onclick=()=>loadCatalog(tab,false,true);
+    }else{
+      status.textContent='Не удалось загрузить видео. Проверь подключение или квоту YouTube API.';
+      button.classList.remove('hide');button.textContent='Повторить загрузку';button.onclick=()=>loadCatalog(tab,true);
+    }
+  }finally{button.disabled=false;delete catalogRequests[tab]}
 }
 
 /* ---------- поиск ---------- */

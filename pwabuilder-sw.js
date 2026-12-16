@@ -1,6 +1,6 @@
 // Cache the application shell; external catalogues and videos still need a network connection.
-const CACHE = 'kinoplayer-shell-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './assets/winter-cinema.jpg'];
+const CACHE = 'kinoplayer-shell-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

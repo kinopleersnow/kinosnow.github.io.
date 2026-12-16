@@ -137,15 +137,15 @@ header .logo:before{content:'✳';display:inline-grid;place-items:center;width:3
 .btn.ghost{background:#ffffff0a;border-color:#ffffff1b}
 .btn.ghost:hover{background:#ffffff13;border-color:#ffffff40}
 button:focus-visible,input:focus-visible,select:focus-visible,.c:focus-visible{outline:2px solid #c6bcff;outline-offset:3px}
-.welcome{position:relative;min-height:410px;display:flex;align-items:center;padding:clamp(30px,5vw,72px);border:1px solid #aebafe24;border-radius:22px;overflow:hidden;background:#10172c url('assets/winter-cinema.jpg') center 49%/cover no-repeat;box-shadow:0 25px 90px #0005}
-.welcome:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090d1bf2 0%,#0b1020dd 33%,#0b10205e 68%,#0b10202b 100%),linear-gradient(0deg,#090d1b8a,transparent 55%)}
+.welcome{position:relative;display:flex;align-items:center;padding:30px 34px;border:1px solid #aebafe20;border-radius:18px;overflow:hidden;background:linear-gradient(110deg,#171d33,#111728);box-shadow:0 16px 50px #0003}
+
 .welcome-content{position:relative;max-width:590px}
 .eyebrow{display:flex;align-items:center;gap:9px;color:#c7c3ed;text-transform:uppercase;letter-spacing:.2em;font-size:10px;font-weight:750}
 .eyebrow:before{content:'';width:23px;height:1px;background:#c5b9ff}
-.welcome h1{font-size:clamp(40px,5.4vw,75px);line-height:1.03;letter-spacing:-.065em;margin:20px 0 17px;font-weight:750}
+.welcome h1{font-size:clamp(26px,3.2vw,38px);line-height:1.15;letter-spacing:-.045em;margin:10px 0;font-weight:750}
 .welcome h1 em{font-style:normal;color:#c7c1ff}
 .welcome p{max-width:405px;font-size:15px;line-height:1.7;color:#c0c6d5;margin:0}
-.welcome-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.welcome-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
 .welcome-actions .btn{padding:14px 20px;font-size:13px}
 .welcome-actions .ghost{background:#ffffff14;color:white}
 .welcome-note{position:absolute;right:30px;bottom:25px;color:#e2e5f2a8;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
@@ -175,9 +175,37 @@ body:not([data-tab=movies]) .welcome{display:none}
 #modal{z-index:70;background:#050812f5}.box{padding:16px}#ext,video{border:1px solid #ffffff17}
 .empty-series{display:none;background:#111827;border:1px solid #ffffff12;border-radius:16px;padding:30px;color:#a9b2c6;line-height:1.6}
 body[data-tab=series] .empty-series{display:block}
-@media(max-width:700px){#app{padding:0 18px}.public-about{padding:10px 18px;line-height:1.5}.public-about a{margin-left:0;display:inline-block}header{padding:18px 0}.header-caption{display:none}.welcome{min-height:390px;padding:28px 24px;align-items:flex-end;background-position:62% center}.welcome:before{background:linear-gradient(0deg,#090d1bf5 0%,#090d1bbd 48%,#090d1b24 100%)}.welcome h1{font-size:43px;margin:16px 0 12px}.welcome p{font-size:13px}.welcome-note{display:none}.sec{margin:32px 0}.sec h3{font-size:20px}.c{flex-basis:225px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#sf .btn{padding:0 14px}#tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tabs button{font-size:10px}.lbox{padding:27px 22px}}
-@media(max-width:360px){header .logo{font-size:18px}.welcome h1{font-size:37px}#tabs button{font-size:9px}}
+@media(max-width:700px){#app{padding:0 18px}.public-about{padding:10px 18px;line-height:1.5}.public-about a{margin-left:0;display:inline-block}header{padding:18px 0}.header-caption{display:none}.welcome{padding:24px 20px}.welcome h1{font-size:28px;margin:10px 0}.welcome p{font-size:13px}.welcome-note{display:none}.sec{margin:32px 0}.sec h3{font-size:20px}.c{flex-basis:225px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#sf .btn{padding:0 14px}#tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tabs button{font-size:10px}.lbox{padding:27px 22px}}
+@media(max-width:360px){header .logo{font-size:18px}.welcome h1{font-size:25px}#tabs button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Цвет и прозрачность без декоративных баннеров */
+:root{--bg1:#080b18;--bg2:#11162b;--glass:rgba(255,255,255,.045);--line:rgba(196,201,255,.13);--tx:#f3f2fc;--mut:#a3a9bf;--ac:#c0b4ff;--ac2:#98b9ff}
+body{background:radial-gradient(ellipse at 82% -12%,rgba(89,84,173,.22),transparent 48%),radial-gradient(ellipse at 8% 80%,rgba(61,100,157,.10),transparent 42%),#080b18;background-attachment:fixed}
+header{border-bottom:1px solid rgba(210,211,255,.09);margin-bottom:12px}
+.public-about{border-color:rgba(210,211,255,.08);color:#a3a9bf}
+#rows .sec:first-child{margin-top:35px}
+.poster{background:rgba(175,180,255,.06);border:1px solid rgba(204,208,255,.13);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.c:hover .poster{border-color:rgba(196,186,255,.6);box-shadow:0 0 0 1px rgba(196,186,255,.25),0 16px 35px rgba(0,0,0,.35)}
+#tabs{background:rgba(21,25,45,.78);border:1px solid rgba(215,211,255,.17);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#tabs button.on{background:linear-gradient(135deg,#c9baff,#aebeff);color:#18172d}
+.btn{background:linear-gradient(135deg,#c9baff,#aebeff);color:#17172a}
+.btn:hover{background:linear-gradient(135deg,#dfd6ff,#c9d5ff)}
+.btn.ghost,.setbox{background:rgba(204,207,255,.055);border:1px solid rgba(207,207,255,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.btn.ghost:hover{background:rgba(204,207,255,.12)}
+#q,.linkbar input,#login input,.setbox input{background:rgba(18,23,42,.74);border-color:rgba(206,207,255,.16)}
+#q:focus,.linkbar input:focus,#login input:focus,.setbox input:focus{border-color:#bcb2ff;box-shadow:0 0 0 3px rgba(188,178,255,.12)}
+.lbox{background:rgba(20,24,43,.94);border-color:rgba(207,207,255,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#modal{background:rgba(5,8,18,.94)}
+
+
+/* Раздельные полупрозрачные кнопки навигации */
+#tabs{gap:7px;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tabs button{min-height:58px;padding:8px 4px;border:1px solid rgba(239,241,255,.38);border-radius:16px;background:linear-gradient(160deg,rgba(229,232,255,.34),rgba(180,190,236,.16));color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.46),inset 0 -1px 0 rgba(255,255,255,.08),0 8px 26px rgba(0,0,0,.28);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%)}
+#tabs button:hover{background:linear-gradient(160deg,rgba(241,241,255,.46),rgba(193,200,244,.24));border-color:rgba(255,255,255,.6)}
+#tabs button.on{color:#fff;background:linear-gradient(145deg,rgba(192,182,255,.68),rgba(130,147,224,.45));border-color:rgba(242,239,255,.75);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 25px rgba(126,119,225,.3);text-shadow:0 1px 5px rgba(19,18,50,.8)}
+@media(max-width:420px){#tabs{gap:4px}#tabs button{border-radius:14px;min-height:54px;font-size:9px}}
 
 </style>
 </head>
@@ -216,14 +244,6 @@ body[data-tab=series] .empty-series{display:block}
   <p class="err" id="lerr"></p>
   <div id="searchSec"><form id="sf"><input id="q" aria-label="Поиск на YouTube или ссылка на видео" placeholder="Поиск на YouTube или ссылка на видео" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Найти ↗</button></form></div>
   <div id="home">
-    <section class="welcome" aria-label="Добро пожаловать">
-      <div class="welcome-content"><div class="eyebrow">Твой уютный уголок кино</div>
-        <h1>Истории, которые<br><em>согревают.</em></h1>
-        <p>Находи видео на YouTube, сохраняй понравившееся и возвращайся к просмотру, когда захочешь.</p>
-        <div class="welcome-actions"><button class="btn" id="welcomeSearch">⌕ &nbsp; Найти видео</button><button class="btn ghost" id="welcomeLink">↗ &nbsp; Смотреть по ссылке</button></div>
-      </div><span class="welcome-note">Найди свою историю &nbsp; ✳</span>
-    </section>
-    <div class="empty-series"><strong>Всё самое интересное — в поиске.</strong><br>Найди сериалы и видео на YouTube по названию.</div>
     <div class="sec hide" id="contSec"><h3>▶ Продолжить просмотр</h3><div class="rail" id="cont"></div></div>
     <div id="hero" class="hide"><div><h2 id="ht"></h2><p id="hm"></p><button class="btn" id="hb">▶ Смотреть</button></div></div>
     <div class="sec hide" id="linkSec"><h3>⭐ Сохранённое</h3><div class="rail" id="lrail"></div></div>
@@ -428,8 +448,20 @@ function renderCont(){
   });
   updEmpty();
 }
+const CATALOG={
+  movies:{cat:'m',title:'Фильмы на YouTube',query:'полнометражный фильм смотреть официальный канал',cache:'kp_yt_movies_v1'},
+  series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал',cache:'kp_yt_series_v1'}
+};
+const catalogRequests={};
 function buildRows(){
   const box=$('#rows');box.innerHTML='';$('#hero').classList.add('hide');
+  Object.entries(CATALOG).forEach(([tab,config])=>{
+    const section=document.createElement('section');section.className='sec';section.dataset.cat=config.cat;section.id='catalog-'+tab;
+    const heading=document.createElement('h3');heading.textContent=config.title;
+    const note=document.createElement('p');note.className='mut';note.textContent='Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
+    const rail=document.createElement('div');rail.className='grid';rail.setAttribute('aria-live','polite');
+    section.append(heading,note,rail);box.appendChild(section);
+  });
   YTROWS.forEach(([name,cat,videos])=>{
     const section=document.createElement('div');section.className='sec';section.dataset.cat=cat;
     const heading=document.createElement('h3');heading.textContent=name;
@@ -437,6 +469,31 @@ function buildRows(){
     videos.map(([id,title])=>youtubeItem(id,title)).forEach(it=>rail.appendChild(card(it)));
     section.append(heading,rail);box.appendChild(section);
   });
+}
+async function loadCatalog(tab,force=false){
+  const config=CATALOG[tab],section=document.getElementById('catalog-'+tab);
+  if(!config||!section)return;
+  const grid=section.querySelector('.grid');
+  if(section.dataset.loaded&&!force)return;
+  if(catalogRequests[tab])return;
+  let saved=null;
+  try{saved=JSON.parse(ls.get(config.cache)||'null')}catch(e){}
+  if(!force&&saved&&Date.now()-saved.time<6*60*60*1000&&Array.isArray(saved.items)){
+    grid.replaceChildren(...saved.items.map(it=>card(it)));section.dataset.loaded='1';return;
+  }
+  grid.innerHTML='<p class="mut">Загружаем подборку с YouTube…</p>';
+  catalogRequests[tab]=true;
+  try{
+    const items=await qYouTube(config.query,24);
+    grid.replaceChildren();
+    if(items.length){items.forEach(it=>grid.appendChild(card(it)));ls.set(config.cache,JSON.stringify({time:Date.now(),items}));section.dataset.loaded='1'}
+    else grid.innerHTML='<p class="mut">Пока ничего не найдено. Попробуй поиск.</p>';
+  }catch(e){
+    grid.replaceChildren();
+    const msg=document.createElement('p');msg.className='mut';msg.textContent='Не удалось загрузить подборку. Проверь подключение или попробуй позже. ';
+    const retry=document.createElement('button');retry.className='btn ghost';retry.textContent='Попробовать снова';retry.onclick=()=>loadCatalog(tab,true);
+    msg.appendChild(retry);grid.appendChild(msg);
+  }finally{delete catalogRequests[tab]}
 }
 
 /* ---------- поиск ---------- */
@@ -608,10 +665,10 @@ function setTab(t){
   if(t!=='search'){$('#results').classList.add('hide');$('#home').classList.remove('hide');$('#q').value=''}
   scrollTo({top:0,behavior:'smooth'});
   if(t==='search')setTimeout(()=>$('#q').focus(),150);
+  if(CATALOG[t])loadCatalog(t);
 }
 document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 document.querySelector('header .logo').onclick=()=>setTab('movies');
-$('#welcomeSearch').onclick=()=>setTab('search');$('#welcomeLink').onclick=()=>setTab('mine');
 $('#gear').onclick=()=>setTab('settings');
 $('#cpw').onclick=async()=>{
   const m=$('#pwmsg'),u=users(),old=$('#pw0').value,nw=$('#pw1').value;m.style.color='';
@@ -627,7 +684,7 @@ $('#cll').onclick=()=>{if(confirm('Удалить всё сохранённое?
 function boot(){
   user=ls.get('kp_sess');if(user&&!users()[user])user=null;
   $('#login').classList.add('hide');$('#app').classList.remove('hide');
-  refreshUser();setTab('movies');buildRows();
+  refreshUser();buildRows();setTab('movies');
 }
 initGoogle();
 boot();

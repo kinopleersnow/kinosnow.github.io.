@@ -118,6 +118,67 @@ body[data-tab=search] #home{display:none}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 body.guest .needauth,body.g .pwbox,body.guest #out,body:not(.guest) #lgin2{display:none}
 a{color:var(--ac)}
+
+/* КиноПлеер — cinematic winter interface */
+:root{--bg1:#080c18;--bg2:#0d1426;--glass:#ffffff0a;--line:#ffffff19;--tx:#f4f5fb;--mut:#929bb2;--ac:#a9baff;--ac2:#d7aefe}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 85% 2%,#202952 0,transparent 35%),#080c18;padding-bottom:110px}
+#snow{opacity:.2;z-index:1}
+#app{max-width:1440px;margin:auto;z-index:2;padding:0 5%}
+.public-about{max-width:1440px;margin:auto;padding:12px 5%;font-size:11px;letter-spacing:.02em;color:#8c96aa;border-bottom:1px solid #ffffff0b}
+.public-about a{white-space:nowrap;color:#bdc9ff}
+header{position:relative;top:auto;padding:23px 0 22px;background:transparent;border:0;backdrop-filter:none}
+header .logo{font-size:22px;letter-spacing:-.07em;color:#f4f5fb;background:none;-webkit-text-fill-color:initial}
+header .logo:before{content:'✳';display:inline-grid;place-items:center;width:33px;height:33px;margin-right:9px;border:1px solid #b9b7ff65;border-radius:10px;color:#c2b8ff;font-size:21px;vertical-align:middle}
+.header-caption{font-size:10px;letter-spacing:.18em;color:#7f899f;text-transform:uppercase;margin-left:24px;border-left:1px solid #ffffff20;padding-left:24px}
+#gear{width:42px;height:42px;padding:0!important;display:grid;place-items:center;font-size:17px}
+.btn{border-radius:11px;background:#c6bcff;color:#101123;box-shadow:none;transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);background:#ded7ff}
+.btn.ghost{background:#ffffff0a;border-color:#ffffff1b}
+.btn.ghost:hover{background:#ffffff13;border-color:#ffffff40}
+button:focus-visible,input:focus-visible,select:focus-visible,.c:focus-visible{outline:2px solid #c6bcff;outline-offset:3px}
+.welcome{position:relative;min-height:410px;display:flex;align-items:center;padding:clamp(30px,5vw,72px);border:1px solid #aebafe24;border-radius:22px;overflow:hidden;background:#10172c url('assets/winter-cinema.jpg') center 49%/cover no-repeat;box-shadow:0 25px 90px #0005}
+.welcome:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090d1bf2 0%,#0b1020dd 33%,#0b10205e 68%,#0b10202b 100%),linear-gradient(0deg,#090d1b8a,transparent 55%)}
+.welcome-content{position:relative;max-width:590px}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#c7c3ed;text-transform:uppercase;letter-spacing:.2em;font-size:10px;font-weight:750}
+.eyebrow:before{content:'';width:23px;height:1px;background:#c5b9ff}
+.welcome h1{font-size:clamp(40px,5.4vw,75px);line-height:1.03;letter-spacing:-.065em;margin:20px 0 17px;font-weight:750}
+.welcome h1 em{font-style:normal;color:#c7c1ff}
+.welcome p{max-width:405px;font-size:15px;line-height:1.7;color:#c0c6d5;margin:0}
+.welcome-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.welcome-actions .btn{padding:14px 20px;font-size:13px}
+.welcome-actions .ghost{background:#ffffff14;color:white}
+.welcome-note{position:absolute;right:30px;bottom:25px;color:#e2e5f2a8;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+body:not([data-tab=movies]) .welcome{display:none}
+.sec{padding:0;margin:43px 0}
+.sec h3{font-size:23px;letter-spacing:-.035em;margin-bottom:18px}
+.rail{gap:17px;padding:3px 0 16px}
+.c{flex-basis:clamp(220px,25vw,300px);border-radius:14px;transition:transform .22s}
+.poster{aspect-ratio:16/9;border-radius:14px;border-color:#ffffff10;background:#151b2a}
+.poster img{transition:transform .35s}
+.c:hover .poster img{transform:scale(1.045)}
+.c:hover .poster{box-shadow:0 0 0 1px #c7c1ff88,0 16px 35px #0006}
+.c span{margin-top:10px;color:#e6e9f4;font-size:14px;font-weight:650;line-height:1.4}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:25px 17px}
+#searchSec{padding:30px 0 0}#sf{gap:10px;max-width:780px}#q{border-radius:13px;padding:17px 19px;background:#131a2a;border-color:#ffffff1c}
+#sf .btn{padding:0 22px;white-space:nowrap}
+#results{margin-top:32px}
+#mineTitle{margin:35px 0 0;font-size:27px}.linkbar{padding:16px 0 0;max-width:800px}.linkbar input{border-radius:13px;padding:15px}.linkbar .btn{border-radius:13px}
+#lerr{margin-left:0}
+#settings{margin-top:36px}.setbox{background:#111827;border-color:#ffffff14;padding:22px;max-width:660px}
+#contSec{margin-top:40px}body[data-tab=cont] #cont,body[data-tab=cont] #lrail{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#tabs{width:min(680px,calc(100% - 28px));bottom:18px;background:#11182beF;border-color:#ffffff1c;border-radius:17px;padding:7px;box-shadow:0 15px 50px #000a}
+#tabs button{border-radius:11px;font-size:11px;gap:4px;padding:9px 3px}
+#tabs button b{font-size:17px}
+#tabs button.on{background:#c6bcff;color:#151629}
+#login{z-index:60;background:#050916d9}.lbox{background:#111827;border:1px solid #ffffff1d;border-radius:24px;padding:34px;max-width:420px;box-shadow:0 30px 100px #0008}.lbox .logo{letter-spacing:-.05em}.lbox input{background:#090e1b;border-color:#ffffff1b}.lbox .mut{line-height:1.5}
+#modal{z-index:70;background:#050812f5}.box{padding:16px}#ext,video{border:1px solid #ffffff17}
+.empty-series{display:none;background:#111827;border:1px solid #ffffff12;border-radius:16px;padding:30px;color:#a9b2c6;line-height:1.6}
+body[data-tab=series] .empty-series{display:block}
+@media(max-width:700px){#app{padding:0 18px}.public-about{padding:10px 18px;line-height:1.5}.public-about a{margin-left:0;display:inline-block}header{padding:18px 0}.header-caption{display:none}.welcome{min-height:390px;padding:28px 24px;align-items:flex-end;background-position:62% center}.welcome:before{background:linear-gradient(0deg,#090d1bf5 0%,#090d1bbd 48%,#090d1b24 100%)}.welcome h1{font-size:43px;margin:16px 0 12px}.welcome p{font-size:13px}.welcome-note{display:none}.sec{margin:32px 0}.sec h3{font-size:20px}.c{flex-basis:225px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#sf .btn{padding:0 14px}#tabs{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tabs button{font-size:10px}.lbox{padding:27px 22px}}
+@media(max-width:360px){header .logo{font-size:18px}.welcome h1{font-size:37px}#tabs button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body data-tab="movies">
@@ -146,14 +207,23 @@ a{color:var(--ac)}
 <div id="app" class="hide">
   <header>
     <span class="logo">КиноПлеер ❄</span>
+    <span class="header-caption">Твоё место для кино</span>
     <button class="btn gst" id="acc" style="margin-left:auto"></button>
     <button class="btn ghost" id="gear" title="Настройки" style="padding:8px 12px">⚙️</button>
   </header>
   <h3 id="mineTitle">Смотреть по ссылке</h3>
   <form class="linkbar" id="lf"><input id="lu" placeholder="Вставь ссылку на видео: YouTube, Vimeo, mp4, m3u8…" autocomplete="off"><button class="btn">▶</button></form>
   <p class="err" id="lerr"></p>
-  <div id="searchSec"><form id="sf"><input id="q" placeholder="Поиск на YouTube или ссылка на видео" autocomplete="off" enterkeyhint="search"></form></div>
+  <div id="searchSec"><form id="sf"><input id="q" aria-label="Поиск на YouTube или ссылка на видео" placeholder="Поиск на YouTube или ссылка на видео" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Найти ↗</button></form></div>
   <div id="home">
+    <section class="welcome" aria-label="Добро пожаловать">
+      <div class="welcome-content"><div class="eyebrow">Твой уютный уголок кино</div>
+        <h1>Истории, которые<br><em>согревают.</em></h1>
+        <p>Находи видео на YouTube, сохраняй понравившееся и возвращайся к просмотру, когда захочешь.</p>
+        <div class="welcome-actions"><button class="btn" id="welcomeSearch">⌕ &nbsp; Найти видео</button><button class="btn ghost" id="welcomeLink">↗ &nbsp; Смотреть по ссылке</button></div>
+      </div><span class="welcome-note">Найди свою историю &nbsp; ✳</span>
+    </section>
+    <div class="empty-series"><strong>Всё самое интересное — в поиске.</strong><br>Найди сериалы и видео на YouTube по названию.</div>
     <div class="sec hide" id="contSec"><h3>▶ Продолжить просмотр</h3><div class="rail" id="cont"></div></div>
     <div id="hero" class="hide"><div><h2 id="ht"></h2><p id="hm"></p><button class="btn" id="hb">▶ Смотреть</button></div></div>
     <div class="sec hide" id="linkSec"><h3>⭐ Сохранённое</h3><div class="rail" id="lrail"></div></div>
@@ -341,7 +411,8 @@ function card(it,pct){
   if(it.thumb)im.src=it.thumb;else{const ph=document.createElement('div');ph.className='ph';ph.textContent='🎬';im.replaceWith(ph)}
   d.querySelector('span').textContent=it.title+(it.year?' ('+it.year+')':'');
   if(pct!=null)d.querySelector('i').style.width=pct+'%';
-  d.onclick=()=>openItem(it);return d;
+  d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Открыть: '+it.title);
+  d.onclick=()=>openItem(it);d.onkeydown=e=>{if(e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openItem(it)}};return d;
 }
 function renderCont(){
   const l=Object.values(prog()).filter(x=>!isRemovedSource(x)).filter(x=>!x.dur||x.pos/x.dur<.95).sort((a,b)=>b.t-a.t).slice(0,12);
@@ -540,6 +611,7 @@ function setTab(t){
 }
 document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 document.querySelector('header .logo').onclick=()=>setTab('movies');
+$('#welcomeSearch').onclick=()=>setTab('search');$('#welcomeLink').onclick=()=>setTab('mine');
 $('#gear').onclick=()=>setTab('settings');
 $('#cpw').onclick=async()=>{
   const m=$('#pwmsg'),u=users(),old=$('#pw0').value,nw=$('#pw1').value;m.style.color='';

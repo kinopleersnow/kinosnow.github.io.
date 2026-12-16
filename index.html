@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>КиноПлеер ❄</title>
+<meta name="theme-color" content="#10264a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{--bg1:#060d1c;--bg2:#10264a;--glass:#ffffff12;--line:#ffffff22;--tx:#eef4ff;--mut:#9fb2d3;--ac:#7cc4ff;--ac2:#a78bfa}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -123,7 +127,7 @@ a{color:var(--ac)}
   <div class="lbox">
     <div class="logo" style="font-size:34px">КиноПлеер ❄</div>
     <p class="mut" id="lmsg">Войди или создай аккаунт</p>
-    <div id="gwrap" class="hide"><div id="gbtn" style="display:flex;justify-content:center"></div><p class="mut" style="margin:10px 0 2px">или</p></div>
+    <div id="gwrap"><div id="gbtn" style="display:flex;justify-content:center"></div><p class="mut" id="gstatus" role="status"></p><p class="mut" style="margin:10px 0 2px">или</p></div>
     <input id="nick" placeholder="Ник" autocomplete="username">
     <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password">
     <p class="err" id="err"></p>
@@ -221,7 +225,7 @@ async function auth(reg){
   finishLogin(key);
 }
 let pending=null;
-const GOOGLE_CLIENT_ID=''; // ← сюда вставь Client ID из Google Cloud Console, и появится кнопка «Войти через Google»
+const GOOGLE_CLIENT_ID='259131711987-0fdls8irb4dfp4lm1kfj1jpfbdknhecn.apps.googleusercontent.com'; // OAuth Client ID веб-приложения; см. README.md
 function askLogin(cb,msg){
   pending=cb||null;$('#err').textContent='';
   $('#lmsg').textContent=msg||'Чтобы смотреть, сохранять и скачивать — войди или создай аккаунт';
@@ -247,21 +251,42 @@ function refreshUser(){
   renderCont();renderLinks();
 }
 function initGoogle(){
-  if(!GOOGLE_CLIENT_ID)return;
+  if(!GOOGLE_CLIENT_ID){$('#gstatus').textContent='Вход через Google пока не настроен владельцем сайта.';return}
+  $('#gstatus').textContent='Загрузка входа через Google…';
   loadScript('https://accounts.google.com/gsi/client',()=>{
-    $('#gwrap').classList.remove('hide');
-    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
-    google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',width:280,text:'continue_with',locale:'ru'});
-  },()=>{});
+    try{
+      google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+      google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',shape:'pill',width:280,text:'continue_with',locale:'ru'});
+      $('#gstatus').textContent='';
+    }catch(e){$('#gstatus').textContent='Не удалось настроить вход через Google.'}
+  },()=>{$('#gstatus').textContent='Не удалось загрузить Google. Проверь подключение к интернету.'});
 }
-function onGoogle(r){
+function decodeGooglePart(part){
+  const b=part.replace(/-/g,'+').replace(/_/g,'/');
+  return Uint8Array.from(atob(b+'='.repeat((4-b.length%4)%4)),c=>c.charCodeAt(0));
+}
+async function onGoogle(r){
   try{
-    let b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);
-    const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
-    const key='g:'+j.sub,u=users();
-    u[key]={nick:j.name||j.email||'Google',email:j.email||'',pic:j.picture||'',google:true};
-    ls.set('kp_users',JSON.stringify(u));finishLogin(key);
-  }catch(e){$('#err').textContent='Не удалось войти через Google'}
+    const parts=r.credential.split('.');
+    if(parts.length!==3)throw new Error('Invalid credential');
+    const header=JSON.parse(new TextDecoder().decode(decodeGooglePart(parts[0])));
+    const j=JSON.parse(new TextDecoder().decode(decodeGooglePart(parts[1])));
+    const now=Date.now()/1000;
+    if(header.alg!=='RS256'||!header.kid||!j.sub||j.aud!==GOOGLE_CLIENT_ID||
+       !['accounts.google.com','https://accounts.google.com'].includes(j.iss)||
+       typeof j.exp!=='number'||j.exp<=now||typeof j.iat!=='number'||j.iat>now+300)
+      throw new Error('Invalid credential claims');
+    const response=await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if(!response.ok)throw new Error('Unable to load signing keys');
+    const keys=await response.json(),jwk=keys.keys.find(k=>k.kid===header.kid&&k.kty==='RSA');
+    if(!jwk)throw new Error('Unknown signing key');
+    const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decodeGooglePart(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1])))
+      throw new Error('Invalid signature');
+    const account='g:'+j.sub,u=users();
+    u[account]={nick:j.name||j.email||'Google',email:j.email||'',pic:j.picture||'',google:true};
+    ls.set('kp_users',JSON.stringify(u));finishLogin(account);
+  }catch(e){$('#err').textContent='Не удалось проверить вход через Google. Проверь подключение и попробуй снова.'}
 }
 $('#lclose').onclick=()=>{$('#login').classList.add('hide');pending=null};
 $('#acc').onclick=()=>user?setTab('settings'):askLogin();
@@ -575,7 +600,7 @@ boot();
 </script>
   <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('pwabuilder-sw.js');
+    navigator.serviceWorker.register('pwabuilder-sw.js').catch(error => console.error('Service worker registration failed:', error));
   }
 </script>
 </body>

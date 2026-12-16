@@ -410,22 +410,14 @@ function youtubeItem(id,title,thumb){
   const url='https://www.youtube.com/watch?v='+id;
   return {src:'u',id:'yt'+id,title,year:'',thumb:thumb||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',page:url,url};
 }
-async function qYouTubePage(t,n=50,pageToken='',longOnly=false,filterAI=false){
+async function qYouTubePage(t,n=50,pageToken=''){
   if(!YOUTUBE_API_KEY)throw new Error('youtube-key-missing');
   const params=new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',safeSearch:'strict',maxResults:String(Math.min(n,50)),q:t,key:YOUTUBE_API_KEY});
   if(pageToken)params.set('pageToken',pageToken);
-  if(longOnly){
-    params.set('videoDuration','long');
-    params.set('order','date');
-    // Речь о дате публикации на YouTube, а не о годе выхода фильма.
-    const now=new Date();
-    params.set('publishedAfter',new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-6,1)).toISOString());
-  }
   const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+params);
   if(!response.ok)throw new Error('youtube-search-failed');
   const data=await response.json();
-  const aiLabel=/(?:^|[^a-zа-яё0-9])(?:ai|ии|a\.i\.)(?=$|[^a-zа-яё0-9])|нейросет|нейрофильм|сгенерирован.{0,30}(?:искусственн|нейросет|ии)|искусственн.{0,15}интеллект|ai.generated|generated (?:by|with) ai/i;
-  const items=(data.items||[]).filter(x=>x.id&&x.id.videoId&&x.snippet&&!BAD.test(x.snippet.title||'')&&(!filterAI||!aiLabel.test(x.snippet.title||'')))
+  const items=(data.items||[]).filter(x=>x.id&&x.id.videoId&&x.snippet&&!BAD.test(x.snippet.title||''))
     .map(x=>youtubeItem(x.id.videoId,x.snippet.title,(x.snippet.thumbnails.medium||x.snippet.thumbnails.default||{}).url));
   return {items,nextPageToken:data.nextPageToken||''};
 }
@@ -460,8 +452,8 @@ function renderCont(){
   updEmpty();
 }
 const CATALOG={
-  movies:{cat:'m',title:'Недавно добавленные фильмы на YouTube',query:'фильм полностью полный фильм -обзор -трейлер -пересказ -нарезка -нейросеть -ии -ai',cache:'kp_yt_movies_v7'},
-  series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал -нейросеть -ии -ai',cache:'kp_yt_series_v4'}
+  movies:{cat:'m',title:'Фильмы на YouTube',query:'полнометражный фильм смотреть официальный канал',cache:'kp_yt_movies_v8'},
+  series:{cat:'s',title:'Сериалы на YouTube',query:'сериал все серии подряд официальный канал',cache:'kp_yt_series_v5'}
 };
 const catalogRequests={},catalogState={};
 function buildRows(){
@@ -469,7 +461,7 @@ function buildRows(){
   Object.entries(CATALOG).forEach(([tab,config])=>{
     const section=document.createElement('section');section.className='sec';section.dataset.cat=config.cat;section.id='catalog-'+tab;
     const heading=document.createElement('h3');heading.textContent=config.title;
-    const note=document.createElement('p');note.className='mut';note.textContent=tab==='movies'?'Сначала видео, недавно опубликованные на YouTube. Дата публикации не означает, что фильм новый; результаты и доступность зависят от YouTube.':'Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
+    const note=document.createElement('p');note.className='mut';note.textContent='Подборка по результатам YouTube. Доступность и соответствие категории зависят от автора видео.';
     const rail=document.createElement('div');rail.className='grid';rail.setAttribute('aria-live','polite');
     const more=document.createElement('button');more.className='btn ghost hide catalog-more';more.textContent='Показать ещё';more.onclick=()=>loadCatalog(tab,false,true);
     const status=document.createElement('p');status.className='mut catalog-status';status.setAttribute('role','status');
@@ -504,10 +496,9 @@ async function loadCatalog(tab,force=false,more=false){
   const savedAt=previous?previous.time:Date.now();
   try{
     do{
-      const page=await qYouTubePage(config.query,50,nextPageToken,tab==='movies',true);
+      const page=await qYouTubePage(config.query,50,nextPageToken);
       pages++;nextPageToken=page.nextPageToken;
-      const review=/обзор|трейлер|тизер|пересказ|разбор|нарезка|реакци[яи]|рецензи[яи]|review|trailer|recap/i;
-      page.items.forEach(it=>{if((tab!=='movies'||!review.test(it.title))&&!ids.has(it.id)){items.push(it);ids.add(it.id);grid.appendChild(card(it))}});
+      page.items.forEach(it=>{if(!ids.has(it.id)){items.push(it);ids.add(it.id);grid.appendChild(card(it))}});
       catalogState[tab]={time:savedAt,items,nextPageToken};
       status.textContent='Загружено видео: '+items.length+'…';
     }while(!more&&pages<10&&nextPageToken);
